@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="profile-container">
+    <div class="profile-header">
+        <div class="profile-info">
+
+            <img src="{% static 'images/default-avatar.png' %}" alt="" class="profile-avatar">
+
+            <div class="profile-details">
+                <h2 class="profile-name">
+                    {{ profile_user.name|default:user.name }} {{ profile_user.surname|default:user.surname }}
+                </h2>
+
+                <p class="profile-description">
+                    {{ profile_user.about|default:user.about|default:"Описание профиля пока не добавлено." }}
+                </p>
+
+                <div class="profile-contacts">
+                    <p>
+                        <strong>Email:</strong>
+                        {{ profile_user.email|default:user.email }}
+                    </p>
+
+                    <p>
+                        <strong>Телефон:</strong>
+                        {{ profile_user.phone|default:user.phone|default:"Не указан" }}
+                    </p>
+
+                    <p>
+                        <strong>GitHub:</strong>
+                        {% if profile_user.github_url %}
+                            <a href="{{ profile_user.github_url }}" target="_blank">
+                                {{ profile_user.github_url }}
+                            </a>
+                        {% elif user.github_url %}
+                            <a href="{{ user.github_url }}" target="_blank">
+                                {{ user.github_url }}
+                            </a>
+                        {% else %}
+                            Не указан
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="profile-actions">
+                    <button class="black-button" onclick="navigator.clipboard.writeText(window.location.href)">
+                        Поделиться профилем
+                    </button>
+
+                    {% if request.user.is_authenticated %}
+                        {% if request.user.id == profile_user.id or request.user.id == user.id %}
+                            <a href="/users/edit-profile/" class="white-button">
+                                Редактировать профиль
+                            </a>
+
+                            <a href="/projects/create-project/" class="white-button">
+                                Добавить проект
+                            </a>
+
+                            <a href="/users/change-password/" class="white-button">
+                                Сменить пароль
+                            </a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="profile-projects">
+        <h2>Проекты пользователя</h2>
+
+        {% if profile_user %}
+            {% for project in profile_user.owned_projects.all %}
+                <div class="project-card">
+                    <h3>
+                        <a href="/projects/{{ project.id }}/">
+                            {{ project.name }}
+                        </a>
+                    </h3>
+
+                    <p>{{ project.description|truncatechars:120 }}</p>
+
+                    <p>
+                        <strong>Статус:</strong>
+                        {{ project.status }}
+                    </p>
+                </div>
+            {% empty %}
+                <p>У пользователя пока нет проектов.</p>
+            {% endfor %}
+        {% else %}
+            {% for project in user.owned_projects.all %}
+                <div class="project-card">
+                    <h3>
+                        <a href="/projects/{{ project.id }}/">
+                            {{ project.name }}
+                        </a>
+                    </h3>
+
+                    <p>{{ project.description|truncatechars:120 }}</p>
+
+                    <p>
+                        <strong>Статус:</strong>
+                        {{ project.status }}
+                    </p>
+                </div>
+            {% empty %}
+                <p>У пользователя пока нет проектов.</p>
+            {% endfor %}
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

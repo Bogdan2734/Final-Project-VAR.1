@@ -1,0 +1,36 @@
+name: teamfinder
+
+services:
+  db:
+    image: postgres:16
+    container_name: teamfinder_db
+    environment:
+      POSTGRES_DB: teamfinder
+      POSTGRES_USER: teamfinder_user
+      POSTGRES_PASSWORD: teamfinder_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+
+  web:
+    build: .
+    container_name: teamfinder_web
+    command: >
+      sh -c "sleep 5 &&
+             python manage.py migrate &&
+             python manage.py seed_data &&
+             python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    environment:
+      POSTGRES_DB: teamfinder
+      POSTGRES_USER: teamfinder_user
+      POSTGRES_PASSWORD: teamfinder_password
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
